@@ -1,7 +1,8 @@
+use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
-pub enum OracleSource {
+pub enum Oracle {
     Binance,
     Coingecko,
 }
@@ -9,14 +10,14 @@ pub enum OracleSource {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct SourcePrice {
     pub asset: String,
-    pub source: OracleSource,
-    pub price: f64,
+    pub source: Oracle,
+    pub price: Decimal,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 
 pub struct AggregatedPrice {
     pub asset: String,
-    pub mid_price: f64,
+    pub mid_price: Decimal,
     pub sources: Vec<SourcePrice>,
 }
