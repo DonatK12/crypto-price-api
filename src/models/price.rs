@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 pub enum Oracle {
     Binance,
     Coingecko,
+    CoinMarketCap,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
