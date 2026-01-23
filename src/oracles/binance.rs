@@ -1,5 +1,14 @@
-use crate::models::price::SourcePrice;
 use reqwest;
+use rust_decimal::Decimal;
+use serde::Deserialize;
+use std::str::FromStr;
+
+use crate::models::price::{Oracle, SourcePrice};
+
+#[derive(Deserialize)]
+struct BinanceResponse {
+    price: String,
+}
 
 pub async fn get_price(asset: &str) -> Result<SourcePrice, reqwest::Error> {
     let symbol = format!("{}USDT", asset.to_uppercase());
@@ -8,19 +17,12 @@ pub async fn get_price(asset: &str) -> Result<SourcePrice, reqwest::Error> {
         symbol
     );
 
-    let resp = reqwest::get(&url)
-        .await?
-        .json::<serde_json::Value>()
-        .await?;
-
-    let price = resp["price"]
-        .as_str()
-        .unwrap_or("0")
-        .parse::<f64>()
-        .unwrap_or(0.0);
+    let resp = reqwest::get(&url).await?.json::<BinanceResponse>().await?;
+    let price = Decimal::from_str(&resp.price).unwrap_or(Decimal::ZERO);
 
     Ok(SourcePrice {
-        source: "Binance".to_string(),
+        asset: asset.to_uppercase(),
+        source: Oracle::Binance,
         price,
     })
 }
